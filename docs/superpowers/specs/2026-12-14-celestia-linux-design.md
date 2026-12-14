@@ -26,7 +26,7 @@ command that behaves like `dnf`.
 - Graphical installer.
 - Legacy BIOS machines: UEFI only.
 - Unstable channel, choice between several desktops.
-- Translations of the tool or the installer.
+- Translations of the `flake` tool or of the installer's own text.
 
 ## What would make this a failure
 
@@ -89,8 +89,14 @@ Rules:
 
 ## TTY installer
 
-Screens, in order: keyboard layout and time zone → network (Wi-Fi if
-needed) → disk → user account and hostname → summary → installation.
+One menu, same layout as the reference screenshot given by the user
+(title bar, grouped entries on the left, Info box on the right, key help
+bar). Colours measured from the user's reference picture: pastel pink
+bars (242,186,253), teal selection (99,191,219), mint headings
+(138,224,181), blue borders (124,189,236), gold prompt (247,217,136). Entries: Internet connection ·
+Keyboard layout, Language, Timezone · Disk configuration, Disk encryption, Swap ·
+Hostname, User account · Install, Quit. `--dry-run` tries every screen
+without touching a disk.
 
 Disk, three options:
 
@@ -107,8 +113,9 @@ Requirement: after the first boot, the user has a usable desktop with no
 setup step. Nothing below needs a `flake` command or a config edit.
 
 KDE Plasma 6, SDDM, PipeWire, NetworkManager, `flake` command included.
-System language: English (en_US.UTF-8); the keyboard layout is the one
-chosen in the installer.
+System language, keyboard layout and time zone are the ones chosen in
+the installer (about 100 languages, 110 keyboard layouts, every time
+zone). The installer, the `flake` command and the docs stay in English.
 
 Hardware (Claude's calls):
 
@@ -160,14 +167,19 @@ Claude's calls:
 
 - `flake` and the installer written in Rust (TUI with ratatui), in a
   single repository.
-- Automatic partitioning with disko; boot loader is systemd-boot.
+- Automatic partitioning with disko (1 GB EFI + ext4 root, inside LUKS
+  when encrypted). Boot loader is GRUB (UEFI), so a boot background can
+  be shown.
+- Branding slots: optional `wallpaper.(png|jpg)` and `grub.(png|jpg)` in
+  `/etc/celestia/branding/`. Celestia ships no images itself.
+- An encrypted disk gets zram only, never an unencrypted swap partition.
+- Manual partitioning formats the root partition as ext4 and reuses the
+  EFI partition without formatting it.
 - `sudo flake unfree enable` as the command name, and nouveau as the
   default NVIDIA driver, following the "unfree off by default" decision.
 - ISO built with Nix, by GitHub Actions.
 - The name `flake` does not technically clash with `nix flake`, but may
   cause confusion when searching for help.
-- No language screen in the installer, since the system is English-only;
-  keyboard layout and time zone are still asked.
 
 ## Build order
 

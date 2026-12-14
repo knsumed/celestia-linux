@@ -135,6 +135,12 @@ pub fn plan(cfg: &Config) -> Vec<Step> {
     s
 }
 
+/// Keep what a terminal would show of a line: the text after its last
+/// carriage return (progress counters rewrite themselves with \r).
+pub fn visible_part(line: &str) -> &str {
+    line.trim_end_matches('\r').rsplit('\r').next().unwrap_or("")
+}
+
 /// Messages sent to the screen while installing.
 pub enum Progress {
     Line(String),
@@ -156,11 +162,11 @@ fn exec(argv: &[String], stdin: &Option<String>, tx: &Sender<Progress>) -> Resul
     let tx2 = tx.clone();
     let t = std::thread::spawn(move || {
         for line in BufReader::new(err).lines().map_while(Result::ok) {
-            let _ = tx2.send(Progress::Line(format!("  {line}")));
+            let _ = tx2.send(Progress::Line(format!("  {}", visible_part(&line))));
         }
     });
     for line in BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok) {
-        let _ = tx.send(Progress::Line(format!("  {line}")));
+        let _ = tx.send(Progress::Line(format!("  {}", visible_part(&line))));
     }
     let _ = t.join();
     let status = child.wait().map_err(|e| e.to_string())?;
@@ -351,6 +357,13 @@ mod tests {
         assert!(text.trim_end().ends_with("CELESTIA-INSTALL: OK"));
         assert!(matches!(rx.iter().last(), Some(Progress::Finished(Ok(())))));
         let _ = std::fs::remove_file(&log);
+    }
+
+    #[test]
+    fn progress_counters_keep_only_their_last_state() {
+        assert_eq!(visible_part("remote: 2%\rremote: 50%\rremote: done"), "remote: done");
+        assert_eq!(visible_part("building foo\r"), "building foo");
+        assert_eq!(visible_part("plain"), "plain");
     }
 
     #[test]

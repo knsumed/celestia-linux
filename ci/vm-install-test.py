@@ -244,7 +244,7 @@ time.sleep(6)
 shot("boot-menu")
 time.sleep(80)
 shot("first-boot")
-time.sleep(70)
+time.sleep(130)
 shot("login-screen")
 alive = vm.poll() is None
 monitor("quit")

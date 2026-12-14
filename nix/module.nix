@@ -51,6 +51,9 @@ in
 
   config = {
     system.stateVersion = "26.11";
+    # Name shown in the boot menu and in /etc/os-release.
+    system.nixos.distroName = "Celestia Linux";
+    system.nixos.distroId = "celestia";
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
     nixpkgs.config.allowUnfree = cfg.unfree;
 

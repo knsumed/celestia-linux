@@ -140,6 +140,22 @@ Maintenance, with no user action:
 - Old generations are cleaned up automatically (weekly, keeping the
   recent ones), so the disk does not fill up.
 
+## Theme and identity
+
+The name and mood are inspired by Princess Celestia from My Little Pony
+(stated by the user): the sun, daybreak, the sky.
+
+Claude's calls:
+
+- The identity is original artwork built on that mood: a sun/dawn
+  emblem, a warm pastel palette (gold, soft pink, sky blue, white),
+  light theme by default.
+- No character art, logos or names taken from the show in the
+  distribution itself; the character and brand belong to Hasbro.
+- The theme applies to the wallpaper, boot screen, login screen, Plasma
+  colours, installer colours and the `flake` command's accent colour.
+  It never changes how commands behave.
+
 ## Calls made by Claude (correct if needed)
 
 - `flake` and the installer written in Rust (TUI with ratatui), in a

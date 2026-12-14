@@ -169,7 +169,7 @@ if not ser.wait_for("nixos@", 420, poke=True):
     sys.exit("the live system did not reach a shell on the serial console")
 log("live system is up")
 for _ in range(30):
-    if "celestia-install" in (ser.sh("pgrep -a celestia-install") or ""):
+    if "INSTALLER-RUNNING" in (ser.sh("pgrep -x celestia-instal >/dev/null && echo INSTALLER-RUNNING") or ""):
         break
     time.sleep(3)
 else:

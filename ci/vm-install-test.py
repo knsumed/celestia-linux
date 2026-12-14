@@ -317,6 +317,9 @@ if not graphical:
 os_release = ser.sh("grep ^NAME= /etc/os-release") or ""
 check("user's full name was saved", "Luna" in (ser.sh("getent passwd luna | cut -d: -f5") or ""))
 check("os-release says Celestia Linux", 'NAME="Celestia Linux"' in os_release or "NAME=Celestia Linux" in os_release, os_release.strip())
+out = ser.sh("fastfetch --pipe 2>&1 | head -n 14") or ""
+open(f"{OUT}/fastfetch.txt", "w").write(out)
+check("fastfetch shows Celestia Linux and its logo", "Celestia Linux" in out and "~~~~~~~~~" in out, out.strip())
 time.sleep(60)  # let services that retry settle
 failed = (ser.sh("systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd' '") or "").strip()
 check("no failed system services", failed == "", failed)

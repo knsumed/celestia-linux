@@ -19,6 +19,18 @@ let
     else lib.findFirst builtins.pathExists null (map (n: cfg.brandingDir + "/${n}") names);
   wallpaper = brandingFile [ "wallpaper.png" "wallpaper.jpg" ];
   bootImage = brandingFile [ "grub.png" "grub.jpg" ];
+  # The picture shown by fastfetch: the owner's own ASCII art when
+  # branding/fastfetch.txt exists, the Celestia sunrise otherwise.
+  fastfetchLogo =
+    let custom = brandingFile [ "fastfetch.txt" ];
+    in if custom != null then custom else ./fastfetch-logo.txt;
+  pastel = {
+    gold = "38;2;247;217;136";
+    pink = "38;2;242;186;253";
+    blue = "38;2;124;189;236";
+    teal = "38;2;99;191;219";
+    mint = "38;2;138;224;181";
+  };
 
   applyWallpaper = pkgs.writeShellScript "celestia-apply-wallpaper" ''
     marker="$HOME/.config/celestia-wallpaper-applied"
@@ -136,8 +148,23 @@ in
     fonts.packages = with pkgs; [ noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji ];
 
     environment.systemPackages =
-      [ pkgs.haruna pkgs.git ]
+      [ pkgs.haruna pkgs.git pkgs.fastfetch ]
       ++ map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) cfg.packages;
+
+    # fastfetch: Celestia logo and pastel colours for every user.
+    environment.etc."xdg/fastfetch/config.jsonc".text = builtins.toJSON {
+      logo = {
+        type = "file";
+        source = "${fastfetchLogo}";
+        color = { "1" = pastel.gold; "2" = pastel.pink; "3" = pastel.blue; "4" = pastel.teal; "5" = pastel.mint; };
+        padding.right = 3;
+      };
+      display.color = { keys = pastel.pink; title = pastel.gold; };
+      modules = [
+        "title" "separator" "os" "host" "kernel" "uptime" "packages" "shell"
+        "de" "wm" "terminal" "cpu" "gpu" "memory" "disk" "locale" "break" "colors"
+      ];
+    };
 
     # Wallpaper, when one is provided: applied once at first login.
     environment.etc."xdg/autostart/celestia-wallpaper.desktop" = lib.mkIf (wallpaper != null) {

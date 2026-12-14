@@ -376,14 +376,29 @@ pub fn human_size(bytes: u64) -> String {
     }
 }
 
-/// Parse `lsblk -J -b -o PATH,SIZE,TYPE,MODEL,FSTYPE` into whole disks
-/// and partitions. Loop devices, optical drives and RAM disks are skipped.
+/// True when this device or one of its partitions holds the running live
+/// system (mounted at /iso): that is the USB stick Celestia booted from.
+fn holds_live_system(node: &Value) -> bool {
+    let here = node["mountpoints"].as_array().map(|m| m.iter().any(|p| p.as_str() == Some("/iso"))).unwrap_or(false)
+        || node["mountpoint"].as_str() == Some("/iso");
+    here || node["children"].as_array().map(|c| c.iter().any(holds_live_system)).unwrap_or(false)
+}
+
+/// Parse `lsblk -J -b -o PATH,SIZE,TYPE,MODEL,FSTYPE,RO,MOUNTPOINTS` into
+/// whole disks and partitions an installation can use. Skipped: loop
+/// devices, optical and floppy drives, RAM disks, read-only and empty
+/// devices, and the stick the live system runs from.
 pub fn parse_lsblk(text: &str) -> Vec<BlockDev> {
     fn walk(node: &Value, out: &mut Vec<BlockDev>) {
+        if holds_live_system(node) && node["type"].as_str() == Some("disk") {
+            return;
+        }
         let kind = node["type"].as_str().unwrap_or("");
         let path = node["path"].as_str().unwrap_or("");
-        if (kind == "disk" || kind == "part") && !path.starts_with("/dev/zram") && !path.starts_with("/dev/ram") {
-            let size = node["size"].as_u64().or_else(|| node["size"].as_str()?.parse().ok()).unwrap_or(0);
+        let size = node["size"].as_u64().or_else(|| node["size"].as_str()?.parse().ok()).unwrap_or(0);
+        let read_only = node["ro"].as_bool().unwrap_or(false) || node["ro"].as_str() == Some("1");
+        let skipped = ["/dev/zram", "/dev/ram", "/dev/fd", "/dev/sr"].iter().any(|p| path.starts_with(p));
+        if (kind == "disk" || kind == "part") && !skipped && !read_only && size > 0 {
             out.push(BlockDev {
                 path: path.into(),
                 size,
@@ -419,7 +434,7 @@ const SAMPLE_LSBLK: &str = r#"{"blockdevices":[
 /// Disks and partitions of this machine. In a dry run on a machine where
 /// none can be listed, a sample set is shown so every screen can be tried.
 pub fn block_devices(dry_run: bool) -> Vec<BlockDev> {
-    let real = output("lsblk", &["-J", "-b", "-o", "PATH,SIZE,TYPE,MODEL,FSTYPE"])
+    let real = output("lsblk", &["-J", "-b", "-o", "PATH,SIZE,TYPE,MODEL,FSTYPE,RO,MOUNTPOINTS"])
         .map(|s| parse_lsblk(&s))
         .unwrap_or_default();
     if real.is_empty() && dry_run {
@@ -465,6 +480,20 @@ mod tests {
         let devs = parse_lsblk(text);
         assert_eq!(devs.len(), 1);
         assert_eq!((devs[0].path.as_str(), devs[0].size), ("/dev/vda", 2048));
+    }
+
+    #[test]
+    fn lsblk_skips_floppy_empty_readonly_and_the_live_stick() {
+        let text = r#"{"blockdevices":[
+            {"path":"/dev/fd0","size":4096,"type":"disk","ro":false},
+            {"path":"/dev/sdc","size":0,"type":"disk","ro":false},
+            {"path":"/dev/sdd","size":4096,"type":"disk","ro":true},
+            {"path":"/dev/sdb","size":16000000000,"type":"disk","ro":false,"mountpoints":[null],"children":[
+              {"path":"/dev/sdb1","size":1500000000,"type":"part","ro":false,"mountpoints":["/iso"]}]},
+            {"path":"/dev/vda","size":42949672960,"type":"disk","ro":false,"mountpoints":[null]}]}"#;
+        let devs = parse_lsblk(text);
+        let paths: Vec<&str> = devs.iter().map(|d| d.path.as_str()).collect();
+        assert_eq!(paths, ["/dev/vda"]);
     }
 
     #[test]

@@ -9,6 +9,8 @@
   # test). The live system already logs in automatically on every console.
   # The last console= is where boot messages go: keep it on the screen.
   boot.kernelParams = [ "console=ttyS0,115200" "console=tty0" ];
+  # Keep kernel messages from drawing over the installer.
+  boot.consoleLogLevel = 3;
   systemd.services."serial-getty@ttyS0" = {
     enable = true;
     wantedBy = [ "getty.target" ];

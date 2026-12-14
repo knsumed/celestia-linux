@@ -26,16 +26,18 @@ impl Theme {
     /// The plain Linux console only has 16 colours, so it gets the
     /// nearest named ones.
     pub fn detect() -> Self {
-        if std::env::var("TERM").map(|t| t == "linux").unwrap_or(false) {
+        if is_linux_console() {
+            // Colours 0-7 are the only backgrounds on the Linux console;
+            // `set_console_palette` repaints them with the pastel colours.
             Theme {
-                bar_bg: Color::LightMagenta,
+                bar_bg: Color::Magenta,
                 bar_fg: Color::Black,
                 sel_bg: Color::Cyan,
                 sel_fg: Color::Black,
-                heading: Color::LightGreen,
-                accent: Color::LightCyan,
+                heading: Color::Green,
+                accent: Color::Blue,
                 prompt: Color::Yellow,
-                error: Color::LightRed,
+                error: Color::Red,
             }
         } else {
             Theme::truecolor()
@@ -64,6 +66,38 @@ impl Theme {
     fn selection(&self) -> Style {
         Style::default().bg(self.sel_bg).fg(self.sel_fg).add_modifier(Modifier::BOLD)
     }
+}
+
+pub fn is_linux_console() -> bool {
+    std::env::var("TERM").map(|t| t == "linux").unwrap_or(false)
+}
+
+/// The Linux console palette as (index, RGB hex). Same colours as the
+/// true-colour theme.
+pub const CONSOLE_PALETTE: [(char, &str); 8] = [
+    ('0', "0c0c0c"),
+    ('1', "f06e6e"),
+    ('2', "8ae0b5"),
+    ('3', "f7d988"),
+    ('4', "7cbdec"),
+    ('5', "f2bafd"),
+    ('6', "63bfdb"),
+    ('7', "dedede"),
+];
+
+/// Repaint the console's colours (Linux console only); `restore` puts
+/// the default palette back.
+pub fn set_console_palette(restore: bool) {
+    use std::io::Write;
+    let mut out = std::io::stdout();
+    if restore {
+        let _ = write!(out, "\x1b]R");
+    } else {
+        for (i, hex) in CONSOLE_PALETTE {
+            let _ = write!(out, "\x1b]P{i}{hex}");
+        }
+    }
+    let _ = out.flush();
 }
 
 fn draw_list(f: &mut Frame, area: Rect, list: &ListState, th: &Theme) {

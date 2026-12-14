@@ -44,6 +44,9 @@ fn main() {
 
     let mut app = app::App::new(dry_run);
     let theme = ui::Theme::detect();
+    if ui::is_linux_console() {
+        ui::set_console_palette(false);
+    }
     let mut terminal = match ratatui::try_init() {
         Ok(t) => t,
         Err(e) => {
@@ -66,6 +69,9 @@ fn main() {
         Ok(())
     })();
     ratatui::restore();
+    if ui::is_linux_console() {
+        ui::set_console_palette(true);
+    }
 
     if let Err(e) = result {
         eprintln!("celestia-install: {e}");

@@ -177,6 +177,8 @@ keys("down", "down", "ret")
 keys("ret")
 time.sleep(1)
 shot("disk-list")
+keys("slash")
+type_text("vda")
 keys("ret")
 # User account.
 keys("down", "down", "down", "down", "ret")

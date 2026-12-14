@@ -47,7 +47,7 @@ jobs:
     name: Install in a virtual machine
     runs-on: ubuntu-latest
     needs: [iso]
-    timeout-minutes: 120
+    timeout-minutes: 150
     permissions:
       contents: write
     steps:

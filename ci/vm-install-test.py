@@ -229,6 +229,24 @@ if result != "ok":
     sys.exit(f"installation result: {result or 'timeout'}")
 log("installation succeeded")
 
+# Test-only: a login prompt on the serial port of the installed system,
+# added through custom.nix (which also checks that custom.nix is honoured).
+import base64
+custom = """{ ... }:
+{
+  boot.kernelParams = [ "console=tty0" "console=ttyS0,115200" ];
+  systemd.services."serial-getty@ttyS0" = { enable = true; wantedBy = [ "getty.target" ]; };
+}
+"""
+b64 = base64.b64encode(custom.encode()).decode()
+ser.sh(f"echo {b64} | base64 -d | sudo tee /mnt/etc/celestia/custom.nix >/dev/null")
+out = ser.sh("sudo nixos-install --root /mnt --flake /mnt/etc/celestia#celestia --no-root-passwd --no-channel-copy "
+             "> /tmp/reinstall.log 2>&1; echo rc=$?", timeout=1800) or ""
+if "rc=0" not in out:
+    print(ser.sh("tail -n 40 /tmp/reinstall.log", timeout=60))
+    sys.exit("could not add the test login prompt to the installed system")
+log("test login prompt added")
+
 ser.sh("sudo umount -R /mnt; sync", timeout=120)
 ser.send("sudo poweroff\n")
 try:
@@ -238,20 +256,94 @@ except subprocess.TimeoutExpired:
     vm.wait(timeout=30)
 
 # ---------- 2. installed system ----------
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, ok, detail))
+    log(("PASS " if ok else "FAIL ") + name + (f": {detail}" if detail and not ok else ""))
+
+
 log("booting the installed system")
 vm = start_vm(with_iso=False)
 time.sleep(6)
 shot("boot-menu")
-time.sleep(80)
-shot("first-boot")
-time.sleep(130)
+ser = Serial()
+if not ser.wait_for("login:", 420, poke=True):
+    shot("no-login-prompt")
+    open(f"{OUT}/serial.txt", "w").write(ser.buf)
+    sys.exit("the installed system did not show a login prompt")
+check("installed system boots to a login prompt", True)
+time.sleep(30)
 shot("login-screen")
-alive = vm.poll() is None
+
+# Serial login as the user created in the installer.
+ser.buf = ""
+ser.send("luna\n")
+ser.wait_for("assword", 30)
+ser.send("celestia\n")
+check("user account from the installer can log in", ser.wait_for("luna@celestia", 60), ser.buf[-300:])
+PW = "echo celestia | sudo -S -p ''"
+
+# The desktop: type the password on the login screen.
+dm = ser.sh("systemctl is-active display-manager") or ""
+check("login screen service is running", "active" in dm.split(), dm.strip())
+keys(*list("celestia"))
+keys("ret")
+time.sleep(90)
+shot("desktop")
+sessions = ser.sh("for s in $(loginctl list-sessions --no-legend | awk '{print $1}'); do "
+                  "loginctl show-session $s -p Name -p Type -p Seat --value | paste -sd' '; done") or ""
+graphical = any(l.startswith("luna ") and ("wayland" in l or "x11" in l) for l in sessions.splitlines())
+check("desktop session opens after typing the password", graphical, sessions.strip())
+if not graphical:
+    ser.sh(f"journalctl -b -u display-manager --no-pager | tail -n 80 > /tmp/dm.log; {PW} true")
+    open(f"{OUT}/display-manager.log", "w").write(ser.sh("cat /tmp/dm.log", timeout=60) or "")
+
+os_release = ser.sh("grep ^NAME= /etc/os-release") or ""
+check("os-release says Celestia Linux", 'NAME="Celestia Linux"' in os_release or "NAME=Celestia Linux" in os_release, os_release.strip())
+failed = ser.sh("systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd' '") or ""
+check("no failed system services", failed.strip() == "", failed.strip())
+
+
+def flake(args, timeout=1200):
+    out = ser.sh(f"{PW} flake {args} > /tmp/flake.out 2>&1; echo rc=$?; tail -n 6 /tmp/flake.out", timeout=timeout) or ""
+    with open(f"{OUT}/flake-commands.txt", "a") as f:
+        f.write(f"$ sudo flake {args}\n{out}\n")
+    return out
+
+
+out = ser.sh("flake list") or ""
+check("flake list on a new system", "not installed any extra package" in out, out.strip())
+out = flake("install hello")
+check("flake install hello", "rc=0" in out, out.strip())
+out = ser.sh("hello") or ""
+check("installed program runs", "Hello, world!" in out, out.strip())
+out = ser.sh("flake list") or ""
+check("flake list shows it", "hello" in out.split(), out.strip())
+out = flake("install steam")
+check("unfree package refused by default", "rc=1" in out and "flake unfree enable" in out, out.strip())
+out = flake("install notapackage12345")
+check("unknown package refused", "rc=1" in out and "No package named" in out, out.strip())
+out = flake("remove hello")
+check("flake remove hello", "rc=0" in out, out.strip())
+out = ser.sh("command -v hello || echo gone") or ""
+check("removed program is gone", "gone" in out, out.strip())
+out = flake("rollback")
+check("flake rollback", "rc=0" in out, out.strip())
+out = ser.sh("command -v hello >/dev/null && echo back; flake list") or ""
+check("rollback brings the program and the list back", "back" in out and "hello" in out.split(), out.strip())
+
 monitor("quit")
 try:
     vm.wait(timeout=30)
 except subprocess.TimeoutExpired:
     vm.kill()
-if not alive:
-    sys.exit("the installed system stopped while booting")
-log("done: the installed system booted (check the login-screen picture)")
+
+with open(f"{OUT}/results.txt", "w") as f:
+    for name, ok, detail in results:
+        f.write(("PASS  " if ok else "FAIL  ") + name + ("\n      " + detail.replace("\n", "\n      ") if detail and not ok else "") + "\n")
+print(open(f"{OUT}/results.txt").read())
+if not all(ok for _, ok, _ in results):
+    sys.exit("some checks failed (see results.txt)")
+log("all checks passed")

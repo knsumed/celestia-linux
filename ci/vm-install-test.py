@@ -152,6 +152,7 @@ time.sleep(45)
 shot("live-boot")
 if not ser.wait_for("nixos@", 420, poke=True):
     shot("boot-timeout")
+    open(f"{OUT}/serial.txt", "w").write(ser.buf)
     sys.exit("the live system did not reach a shell on the serial console")
 log("live system is up")
 for _ in range(30):
@@ -160,6 +161,7 @@ for _ in range(30):
     time.sleep(3)
 else:
     shot("no-installer")
+    open(f"{OUT}/serial.txt", "w").write(ser.buf)
     sys.exit("the installer did not start on the first console")
 time.sleep(3)
 shot("installer-menu")

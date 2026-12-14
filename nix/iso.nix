@@ -7,7 +7,12 @@
 
   # A shell on the first serial port too (used by the automated install
   # test). The live system already logs in automatically on every console.
-  systemd.services."serial-getty@ttyS0".enable = true;
+  # The last console= is where boot messages go: keep it on the screen.
+  boot.kernelParams = [ "console=ttyS0,115200" "console=tty0" ];
+  systemd.services."serial-getty@ttyS0" = {
+    enable = true;
+    wantedBy = [ "getty.target" ];
+  };
 
   networking.hostName = "celestia-live";
   networking.networkmanager.enable = true;

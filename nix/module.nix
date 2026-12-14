@@ -20,7 +20,7 @@ let
   wallpaper = brandingFile [ "wallpaper.png" "wallpaper.jpg" ];
   bootImage = brandingFile [ "grub.png" "grub.jpg" ];
   # The picture shown by fastfetch: the owner's own ASCII art when
-  # branding/fastfetch.txt exists, the Celestia sunrise otherwise.
+  # branding/fastfetch.txt exists, the Celestia shooting star otherwise.
   fastfetchLogo =
     let custom = brandingFile [ "fastfetch.txt" ];
     in if custom != null then custom else ./fastfetch-logo.txt;
@@ -30,6 +30,11 @@ let
     blue = "38;2;124;189;236";
     teal = "38;2;99;191;219";
     mint = "38;2;138;224;181";
+    # the shooting-star logo
+    star = "38;2;250;236;160";
+    lavender = "38;2;196;190;245";
+    sky = "38;2;170;222;250";
+    rose = "38;2;250;190;235";
   };
 
   applyWallpaper = pkgs.writeShellScript "celestia-apply-wallpaper" ''
@@ -156,7 +161,7 @@ in
       logo = {
         type = "file";
         source = "${fastfetchLogo}";
-        color = { "1" = pastel.gold; "2" = pastel.pink; "3" = pastel.blue; "4" = pastel.teal; "5" = pastel.mint; };
+        color = { "1" = pastel.star; "2" = pastel.lavender; "3" = pastel.sky; "4" = pastel.rose; };
         padding.right = 3;
       };
       display.color = { keys = pastel.pink; title = pastel.gold; };

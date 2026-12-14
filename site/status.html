@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · Celestia Linux</title>
+<meta name="description" content="Current status and roadmap of the Celestia Linux project, and how to try the installer in dry-run mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+ <div class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Celestia Linux</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="commands.html">Commands</a>
+    <a href="first-boot.html">First boot</a>
+    <a href="installer.html">Installer</a>
+    <a href="status.html" aria-current="page">Status</a>
+    <a href="https://github.com/knsumed/celestia-linux">GitHub</a>
+  </nav>
+ </div>
+</header>
+<main>
+<div class="wrap panel dark">
+    <h1>Where the project stands.</h1>
+    <p class="lede">Celestia Linux is in early development. There is no image to download yet, and it has not been installed on a real machine.</p>
+    <ol class="steps">
+      <li><span class="pill" style="background:var(--mint)">DONE</span><div><h3>Design</h3><p>What the distribution does and how, written down in the repository.</p></div></li>
+      <li><span class="pill" style="background:var(--gold)">BUILT, UNTESTED</span><div><h3>Text installer</h3><p>Every screen works in dry-run mode and its tests pass. A real installation has not been run yet.</p></div></li>
+      <li><span class="pill" style="background:var(--teal)">NEXT</span><div><h3>The flake command</h3><p>Install, remove, update, search, list and rollback.</p></div></li>
+      <li><span class="pill" style="background:var(--pink)">LATER</span><div><h3>Installation image</h3><p>An ISO to boot, tested in virtual machines before any release.</p></div></li>
+    </ol>
+    <div class="get">
+      <strong>Try the installer safely on any Linux with Rust</strong>
+<pre>git clone https://github.com/knsumed/celestia-linux
+cd celestia-linux
+cargo run -- --dry-run</pre>
+    </div>
+  </div>
+<div class="wrap next"><a href="installer.html">← Installer</a><a href="index.html">Back to home →</a></div>
+</main>
+<footer>
+  <div class="wrap"><div>
+    <p><strong>Celestia Linux</strong> is an independent community project. Source code on <a href="https://github.com/knsumed/celestia-linux">GitHub</a>.</p>
+    <p>The name is a tribute to Princess Celestia of My Little Pony. This project is not affiliated with or endorsed by Hasbro, the NixOS Foundation or the Fedora Project. NixOS and Fedora are named only to describe compatibility and behaviour.</p>
+  </div></div>
+</footer>
+</body>
+</html>

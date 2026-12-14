@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celestia Linux</title>
+<meta name="description" content="Home page of Celestia Linux, a NixOS-based Linux distribution managed with one dnf-style command called flake. Links lead to pages on its commands, what works at first boot, the text installer and the project status.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+ <div class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Celestia Linux</a>
+  <nav aria-label="Pages">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="commands.html">Commands</a>
+    <a href="first-boot.html">First boot</a>
+    <a href="installer.html">Installer</a>
+    <a href="status.html">Status</a>
+    <a href="https://github.com/knsumed/celestia-linux">GitHub</a>
+  </nav>
+ </div>
+</header>
+<main>
+<div class="wrap panel home">
+  <div>
+    <span class="tag">NixOS 26.11 BASE · EARLY DEVELOPMENT</span>
+    <h1>NixOS, with the manners of <em>Fedora</em>.</h1>
+    <p class="lede">Celestia Linux gives you one command for packages, a desktop that works at first boot, and a way back from every change. You never open a configuration file.</p>
+    <div class="cta">
+      <a class="btn solid" href="commands.html">See the commands</a>
+      <a class="btn" href="https://github.com/knsumed/celestia-linux">Code on GitHub</a>
+    </div>
+  </div>
+  <div>
+<div class="term" role="img" aria-label="Terminal showing the flake command installing GIMP, updating the system and rolling back">
+        <div class="bar">luna@celestia</div>
+<pre><span class="p">$</span> <span class="c">sudo flake install gimp</span>
+<span class="o">Adding gimp to your packages
+Rebuilding the system…</span>
+<span class="ok">Done. gimp is installed.</span>
+
+<span class="p">$</span> <span class="c">sudo flake update</span>
+<span class="o">Updating nixpkgs (stable)
+Rebuilding the system…</span>
+<span class="ok">Done. 212 packages updated.</span>
+
+<span class="p">$</span> <span class="c">sudo flake rollback</span>
+<span class="ok">Back to the previous system.</span></pre>
+      </div>
+      <p class="note">Planned behaviour. The <code>flake</code> command is the next part to be built.</p>
+  </div>
+</div>
+<nav class="wrap doors" aria-label="Explore">
+  <a class="door" style="--c:var(--pink)" href="commands.html"><b>Commands</b><span>If you know dnf, you know Celestia.</span><i>Open →</i></a>
+  <a class="door" style="--c:var(--teal)" href="first-boot.html"><b>First boot</b><span>What works without any setup.</span><i>Open →</i></a>
+  <a class="door" style="--c:var(--mint)" href="installer.html"><b>Installer</b><span>A text installer on one screen.</span><i>Open →</i></a>
+  <a class="door" style="--c:var(--gold)" href="status.html"><b>Status</b><span>What is built, and what is next.</span><i>Open →</i></a>
+</nav>
+
+</main>
+<footer>
+  <div class="wrap"><div>
+    <p><strong>Celestia Linux</strong> is an independent community project. Source code on <a href="https://github.com/knsumed/celestia-linux">GitHub</a>.</p>
+    <p>The name is a tribute to Princess Celestia of My Little Pony. This project is not affiliated with or endorsed by Hasbro, the NixOS Foundation or the Fedora Project. NixOS and Fedora are named only to describe compatibility and behaviour.</p>
+  </div></div>
+</footer>
+</body>
+</html>

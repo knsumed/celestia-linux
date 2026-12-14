@@ -19,6 +19,8 @@
         cargoLock.lockFile = ./Cargo.lock;
         cargoBuildFlags = [ "-p" crate ];
         cargoTestFlags = [ "-p" crate ];
+        # The build sandbox has no time zone database; the tests need one.
+        preCheck = "export TZDIR=${pkgs.tzdata}/share/zoneinfo";
         meta.mainProgram = bin;
       };
     in {

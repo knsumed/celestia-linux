@@ -88,7 +88,11 @@ pub fn timezones() -> Vec<String> {
             }
         }
     }
-    for dir in ["/etc/zoneinfo", "/usr/share/zoneinfo"] {
+    let tzdir = std::env::var("TZDIR").unwrap_or_default();
+    for dir in [tzdir.as_str(), "/etc/zoneinfo", "/usr/share/zoneinfo"] {
+        if dir.is_empty() {
+            continue;
+        }
         let mut v = Vec::new();
         walk(std::path::Path::new(dir), "", &mut v);
         v.retain(|z| z.contains('/') || z == "UTC");

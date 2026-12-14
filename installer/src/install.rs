@@ -168,6 +168,32 @@ fn exec(argv: &[String], stdin: &Option<String>, tx: &Sender<Progress>) -> Resul
 /// Run the plan, reporting progress. With `dry_run`, nothing is written
 /// or executed: each step is only described.
 pub fn execute(steps: Vec<Step>, dry_run: bool, tx: Sender<Progress>) {
+    execute_logged(steps, dry_run, tx, None)
+}
+
+/// Like `execute`, and also appends every progress line to `log`, ending
+/// with "CELESTIA-INSTALL: OK" or "CELESTIA-INSTALL: FAILED: <reason>".
+pub fn execute_logged(steps: Vec<Step>, dry_run: bool, screen: Sender<Progress>, log: Option<std::path::PathBuf>) {
+    let (tx, rx) = std::sync::mpsc::channel::<Progress>();
+    let relay = std::thread::spawn(move || {
+        let mut file = log.and_then(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).ok());
+        for msg in rx {
+            if let Some(f) = file.as_mut() {
+                let line = match &msg {
+                    Progress::Line(l) => l.clone(),
+                    Progress::Finished(Ok(())) => "CELESTIA-INSTALL: OK".into(),
+                    Progress::Finished(Err(e)) => format!("CELESTIA-INSTALL: FAILED: {e}"),
+                };
+                let _ = writeln!(f, "{line}");
+            }
+            let _ = screen.send(msg);
+        }
+    });
+    run_steps(steps, dry_run, tx);
+    let _ = relay.join();
+}
+
+fn run_steps(steps: Vec<Step>, dry_run: bool, tx: Sender<Progress>) {
     let result = (|| {
         for step in &steps {
             match step {
@@ -305,6 +331,19 @@ mod tests {
     #[test]
     fn device_names_are_quoted_for_nix() {
         assert_eq!(nix_str(r#"a"b${c}"#), r#""a\"b\${c}""#);
+    }
+
+    #[test]
+    fn log_file_ends_with_the_result() {
+        let log = std::env::temp_dir().join(format!("celestia-log-test-{}", std::process::id()));
+        let _ = std::fs::remove_file(&log);
+        let (tx, rx) = std::sync::mpsc::channel();
+        execute_logged(vec![run("Say hi", &["true"])], true, tx, Some(log.clone()));
+        let text = std::fs::read_to_string(&log).unwrap();
+        assert!(text.starts_with("Say hi\n"));
+        assert!(text.trim_end().ends_with("CELESTIA-INSTALL: OK"));
+        assert!(matches!(rx.iter().last(), Some(Progress::Finished(Ok(())))));
+        let _ = std::fs::remove_file(&log);
     }
 
     #[test]

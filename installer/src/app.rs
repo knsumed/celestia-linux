@@ -632,7 +632,8 @@ impl App {
         let (tx, rx) = channel();
         let steps = install::plan(&self.cfg);
         let dry = self.dry_run;
-        std::thread::spawn(move || install::execute(steps, dry, tx));
+        let log = (!dry).then(|| std::path::PathBuf::from("/tmp/celestia-install.log"));
+        std::thread::spawn(move || install::execute_logged(steps, dry, tx, log));
         self.rx = Some(rx);
         let mut log = Vec::new();
         if dry {

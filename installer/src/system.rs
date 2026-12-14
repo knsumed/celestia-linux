@@ -18,7 +18,11 @@ pub fn online() -> bool {
             return true;
         }
     }
-    output("ping", &["-c", "1", "-W", "2", "cache.nixos.org"]).is_some()
+    // A TCP connection to the binary cache: works where ping is blocked
+    // (many virtual machines and some networks drop ICMP).
+    use std::net::{TcpStream, ToSocketAddrs};
+    let Ok(addrs) = "cache.nixos.org:443".to_socket_addrs() else { return false };
+    addrs.into_iter().any(|a| TcpStream::connect_timeout(&a, std::time::Duration::from_secs(4)).is_ok())
 }
 
 #[derive(Clone, Debug, PartialEq)]

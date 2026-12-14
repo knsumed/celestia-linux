@@ -258,6 +258,7 @@ out = ser.sh("sudo nixos-install --root /mnt --flake /mnt/etc/celestia#celestia 
 if "rc=0" not in out:
     print(ser.sh("tail -n 40 /tmp/reinstall.log", timeout=60))
     sys.exit("could not add the test login prompt to the installed system")
+ser.sh("sudo rm -f /mnt/etc/resolv.conf")  # as the installer does after nixos-enter
 log("test login prompt added")
 
 ser.sh("sudo umount -R /mnt; sync", timeout=120)

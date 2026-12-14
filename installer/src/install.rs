@@ -129,6 +129,9 @@ pub fn plan(cfg: &Config) -> Vec<Step> {
         argv: ["nixos-enter", "--root", TARGET, "-c", "chpasswd"].iter().map(|x| x.to_string()).collect(),
         stdin: Some(format!("{}:{}\n", cfg.username, cfg.password)),
     });
+    // nixos-enter leaves the live system's resolv.conf (or an empty file)
+    // behind; the installed system must write its own.
+    s.push(run("Cleaning up", &["rm", "-f", &format!("{TARGET}/etc/resolv.conf")]));
     if cfg.encrypt {
         s.push(run("Removing the temporary key file", &["rm", "-f", LUKS_KEY_FILE]));
     }
@@ -270,6 +273,7 @@ mod tests {
             "nixos-install --root /mnt --flake /mnt/etc/celestia#celestia --no-root-passwd --no-channel-copy"
         );
         assert_eq!(cmds[install + 1], "nixos-enter --root /mnt -c chpasswd");
+        assert_eq!(cmds.last().unwrap(), "rm -f /mnt/etc/resolv.conf");
         assert_eq!(cmds[install - 1], "nix --extra-experimental-features nix-command flakes flake lock /mnt/etc/celestia");
         assert!(!cmds.iter().any(|c| c.contains("mkfs")));
     }

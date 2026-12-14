@@ -115,6 +115,15 @@ in
     # Programs downloaded from the web run without tweaks
     programs.nix-ld.enable = true;
 
+    # A command that is not installed points to the flake command.
+    programs.command-not-found.enable = false;
+    programs.bash.interactiveShellInit = ''
+      command_not_found_handle() {
+        echo "$1: command not found. Look for it with: flake search $1" >&2
+        return 127
+      }
+    '';
+
     fonts.packages = with pkgs; [ noto-fonts noto-fonts-cjk-sans noto-fonts-color-emoji ];
 
     environment.systemPackages =

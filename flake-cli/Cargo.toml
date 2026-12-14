@@ -1,0 +1,13 @@
+[package]
+name = "celestia-flake"
+version = "0.1.0"
+edition = "2021"
+description = "The flake command: dnf-style package management for Celestia Linux"
+license = "MIT"
+
+[[bin]]
+name = "flake"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

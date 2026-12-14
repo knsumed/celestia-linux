@@ -139,7 +139,6 @@ pub const KEYMAPS: &[(&str, &str)] = &[
     ("be", "Belgian"),
     ("ch", "German (Switzerland)"),
     ("ch-fr", "French (Switzerland)"),
-    ("lu", "Luxembourgish"),
     ("de", "German"),
     ("de-nodeadkeys", "German (no dead keys)"),
     ("de-neo", "German (Neo 2)"),

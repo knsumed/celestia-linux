@@ -30,6 +30,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "celestia-flake"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "celestia-install"
 version = "0.1.0"
 dependencies = [

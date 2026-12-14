@@ -26,6 +26,14 @@
             celestia.unfree = packages.unfree or false;
             celestia.brandingDir = if builtins.pathExists ./branding then ./branding else null;
           }
+          # Each system keeps a copy of the package list and lock file it
+          # was built from, so `flake rollback` can restore them.
+          {
+            environment.etc."celestia-state/packages.json".source = ./packages.json;
+          }
+          (lib.mkIf (builtins.pathExists ./flake.lock) {
+            environment.etc."celestia-state/flake.lock".source = ./flake.lock;
+          })
         ] ++ lib.optional (builtins.pathExists ./custom.nix) ./custom.nix;
       };
     };

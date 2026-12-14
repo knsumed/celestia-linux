@@ -5,8 +5,8 @@ packages, a KDE Plasma desktop that works at first boot, and a way back
 from every change. You never open a configuration file.
 
 **Status: early development.** Installing, logging in and managing
-packages work in a virtual machine; nothing has been tried on a real
-computer. See [What is tested](#what-is-tested).
+packages work in a virtual machine, and the image has been installed
+successfully on one real computer (without an NVIDIA card). See [What is tested](#what-is-tested).
 
 ## The `flake` command
 
@@ -84,8 +84,9 @@ responsible for having the right to use it.
   pushed to the `test-screens` branch.
 
 Not tested yet: `flake update` and `flake search` on a real system, disk
-encryption, manual partitioning, Wi-Fi, NVIDIA cards, and real hardware.
-Use a virtual machine, not a computer you care about.
+encryption, manual partitioning, Wi-Fi, NVIDIA cards. Real hardware:
+one successful install so far. Back up your data before trying it on a
+computer you care about.
 
 ## Name
 

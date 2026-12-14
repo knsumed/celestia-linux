@@ -173,6 +173,8 @@ Claude's calls:
 - Branding slots: optional `wallpaper.(png|jpg)` and `grub.(png|jpg)` in
   `/etc/celestia/branding/`. Celestia ships no images itself.
 - An encrypted disk gets zram only, never an unencrypted swap partition.
+- Flake inputs avoid the GitHub API (nixpkgs from channels.nixos.org,
+  Celestia over git): the API's per-address limit broke an install.
 - Manual partitioning formats the root partition as ext4 and reuses the
   EFI partition without formatting it.
 - `sudo flake unfree enable` as the command name, and nouveau as the

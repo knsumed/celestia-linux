@@ -1,7 +1,7 @@
 {
   description = "Celestia Linux: a NixOS-based distribution that works like Fedora";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
 
   outputs = { self, nixpkgs }:
     let

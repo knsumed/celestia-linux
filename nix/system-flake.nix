@@ -5,9 +5,11 @@
   # `flake` command.
   description = "Celestia Linux system";
 
+  # Inputs are fetched without the GitHub API, which limits how often one
+  # address may call it (shared networks hit that limit quickly).
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    celestia.url = "github:knsumed/celestia-linux";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    celestia.url = "git+https://github.com/knsumed/celestia-linux?ref=main&shallow=1";
     celestia.inputs.nixpkgs.follows = "nixpkgs";
   };
 

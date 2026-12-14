@@ -107,6 +107,14 @@ class Serial:
         self.s.settimeout(1)
         self.buf = ""
 
+    def send(self, text):
+        # The guest only drains the serial line once a program reads it:
+        # never block on it.
+        try:
+            self.s.sendall(text.encode())
+        except (socket.timeout, BlockingIOError):
+            pass
+
     def read(self):
         try:
             data = self.s.recv(65536).decode(errors="replace")
@@ -122,14 +130,14 @@ class Serial:
             if text in self.buf:
                 return True
             if poke:
-                self.s.sendall(b"\n")
-                time.sleep(4)
+                self.send("\n")
+                time.sleep(8)
         return False
 
     def sh(self, cmd, timeout=60):
         """Run a shell command on the live system and return its output."""
         self.buf = ""
-        self.s.sendall(f"{cmd}; echo __CEL''DONE__\n".encode())
+        self.send(f"{cmd}; echo __CEL''DONE__\n")
         if not self.wait_for("__CELDONE__", timeout):
             return None
         out = self.buf.split("__CELDONE__")[0]
@@ -140,6 +148,8 @@ class Serial:
 log("booting the ISO")
 vm = start_vm(with_iso=True)
 ser = Serial()
+time.sleep(45)
+shot("live-boot")
 if not ser.wait_for("nixos@", 420, poke=True):
     shot("boot-timeout")
     sys.exit("the live system did not reach a shell on the serial console")
@@ -216,7 +226,7 @@ if result != "ok":
 log("installation succeeded")
 
 ser.sh("sudo umount -R /mnt; sync", timeout=120)
-ser.s.sendall(b"sudo poweroff\n")
+ser.send("sudo poweroff\n")
 try:
     vm.wait(timeout=120)
 except subprocess.TimeoutExpired:

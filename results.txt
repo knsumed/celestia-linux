@@ -1,0 +1,19 @@
+PASS  installed system boots to a login prompt
+PASS  user account from the installer can log in
+PASS  login screen service is running
+PASS  desktop session opens after typing the password
+PASS  user's full name was saved
+PASS  os-release says Celestia Linux
+PASS  fastfetch shows Celestia Linux and its logo
+PASS  no failed system services
+PASS  flake list on a new system
+PASS  flake install hello
+PASS  installed program runs, in the chosen language
+PASS  flake list shows it
+PASS  unfree package refused by default
+PASS  unknown package refused
+PASS  flake remove hello
+PASS  removed program is gone
+PASS  flake rollback
+PASS  rollback brings the program and the list back
+PASS  program works after rollback

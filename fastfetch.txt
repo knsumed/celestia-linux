@@ -1,0 +1,19 @@
+
+[luna@celestia:~]$ fastfetch --pipe 2>&1 | head -n 18; echo __CEL''DONE__
+                 =======                    luna@celestia
+                ========                    -------------
+               =========   =========        OS: Celestia Linux 26.11 (Zokor) x86_64
+              =========  ===========        Host: Ubuntu 26.04 PC (i440FX + PIIX, 1996) (pc-i440fx-resolute)
+             ========  ============         Kernel: Linux 6.18.67
+             ======  ============           Uptime: 9 mins
+            ====== ============             Packages: 1178 (nix-system)
+           ===== ==========    =======      Shell: bash 5.3.20
+       *    == ========   ===============   Terminal: vt102
+      ***     =====   ==================    CPU: AMD EPYC 7763 64-Core (4) @ 2.44 GHz
+     *****       =====================      GPU: QEMU Virtual Video Controller
+*************** ===================         Memory: 1.21 GiB / 5.78 GiB (21%)
+ *************                              Disk (/): 13.25 GiB / 38.09 GiB (35%) - ext4
+   *********                                Locale: fr_FR.UTF-8
+  ***********                               
+  ***     ***                                                       
+                                                                    

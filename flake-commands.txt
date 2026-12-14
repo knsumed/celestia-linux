@@ -1,0 +1,44 @@
+$ sudo flake install hello
+rc=0
+the following new units were started: NetworkManager-dispatcher.service, sysinit-reactivation.target, systemd-tmpfiles-resetup.service
+finished switching to system configuration /nix/store/6x03k0gm7pxwgkna76y3pj2myiy5qh06-nixos-system-celestia-26.11.20261212.ff8c166
+nixos-rebuild-switch-to-configuration.service: Deactivated successfully.
+nixos-rebuild-switch-to-configuration.service: Consumed 473ms CPU time over 2.009s wall clock time, 26.1M memory peak, 6.7M read from disk, 56K written to disk.
+Done. The new configuration is /nix/store/6x03k0gm7pxwgkna76y3pj2myiy5qh06-nixos-system-celestia-26.11.20261212.ff8c166
+Done. hello installed.
+
+$ sudo flake install steam
+
+[luna@celestia:~]$ echo celestia | sudo -S -p '' flake install steam > /tmp/flake.out 2>&1; echo rc=$?; tail -n 6 /tmp/flake.out; echo __CEL''DONE__
+rc=1
+steam is unfree software, and unfree packages are turned off. Nothing was changed.
+To allow them: sudo flake unfree enable
+
+$ sudo flake install notapackage12345
+
+[luna@celestia:~]$ echo celestia | sudo -S -p '' flake install notapackage12345 > /tmp/flake.out 2>&1; echo rc=$?; tail -n 6 /tmp/flake.out; echo __CEL''DONE__
+rc=1
+No package named "notapackage12345". Nothing was changed.
+
+$ sudo flake remove hello
+
+[luna@celestia:~]$ echo celestia | sudo -S -p '' flake remove hello > /tmp/flake.out 2>&1; echo rc=$?; tail -n 6 /tmp/flake.out; echo __CEL''DONE__
+rc=0
+the following new units were started: NetworkManager-dispatcher.service
+finished switching to system configuration /nix/store/j3a58hfgfjnd7xly2p7w9yzqwcx9jvyq-nixos-system-celestia-26.11.20261212.ff8c166
+nixos-rebuild-switch-to-configuration.service: Deactivated successfully.
+nixos-rebuild-switch-to-configuration.service: Consumed 450ms CPU time over 1.926s wall clock time, 36.2M memory peak, 22.8M read from disk, 56K written to disk.
+Done. The new configuration is /nix/store/j3a58hfgfjnd7xly2p7w9yzqwcx9jvyq-nixos-system-celestia-26.11.20261212.ff8c166
+Done. hello removed.
+
+$ sudo flake rollback
+
+[luna@celestia:~]$ echo celestia | sudo -S -p '' flake rollback > /tmp/flake.out 2>&1; echo rc=$?; tail -n 6 /tmp/flake.out; echo __CEL''DONE__
+rc=0
+reloading the following user units: dbus-broker.service
+restarting the following user units: nixos-activation.service
+restarting sysinit-reactivation.target
+reloading the following units: dbus-broker.service
+starting the following units: accounts-daemon.service, polkit.service
+Done. You are back on the previous system.
+

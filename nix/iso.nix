@@ -19,6 +19,8 @@
   networking.hostName = "celestia-live";
   networking.networkmanager.enable = true;
   networking.wireless.enable = lib.mkForce false;
+  # Same firmware as the installed system, so Wi-Fi cards work here too.
+  hardware.enableRedistributableFirmware = true;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   environment.systemPackages = [ pkgs.disko pkgs.git ];

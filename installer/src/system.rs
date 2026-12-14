@@ -50,10 +50,28 @@ pub fn parse_wifi(text: &str) -> Vec<Wifi> {
     seen
 }
 
+/// Wi-Fi networks in range. Just after boot a scan can come back empty,
+/// so the radio is switched on and the scan retried for a few seconds.
 pub fn wifi_list() -> Vec<Wifi> {
-    output("nmcli", &["-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "yes"])
-        .map(|s| parse_wifi(&s))
-        .unwrap_or_default()
+    let _ = output("nmcli", &["radio", "wifi", "on"]);
+    for attempt in 0..4 {
+        if attempt > 0 {
+            let _ = output("nmcli", &["dev", "wifi", "rescan"]);
+            std::thread::sleep(std::time::Duration::from_secs(3));
+        }
+        let nets = output("nmcli", &["-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "yes"])
+            .map(|s| parse_wifi(&s))
+            .unwrap_or_default();
+        if !nets.is_empty() {
+            return nets;
+        }
+    }
+    Vec::new()
+}
+
+/// True when the machine has a Wi-Fi device NetworkManager can use.
+pub fn has_wifi_device() -> bool {
+    output("nmcli", &["-t", "-f", "TYPE", "device"]).map(|s| s.lines().any(|l| l == "wifi")).unwrap_or(false)
 }
 
 pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {

@@ -65,6 +65,13 @@ fn main() {
                     }
                 }
             }
+            if let Some(argv) = app.external.take() {
+                ratatui::restore();
+                let _ = std::process::Command::new(&argv[0]).args(&argv[1..]).status();
+                terminal = ratatui::init();
+                terminal.clear()?;
+                app.after_external();
+            }
         }
         Ok(())
     })();

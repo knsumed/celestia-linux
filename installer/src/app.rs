@@ -247,6 +247,9 @@ pub struct App {
     /// Message shown in the Info box until the selection moves.
     pub notice: Vec<String>,
     pub quit: bool,
+    /// A full-screen program to run in place of the installer, such as
+    /// nmtui-connect; the main loop runs it, then calls `after_external`.
+    pub external: Option<Vec<String>>,
     rx: Option<Receiver<Progress>>,
 }
 
@@ -280,6 +283,7 @@ impl App {
             mode: Mode::Menu,
             notice: Vec::new(),
             quit: false,
+            external: None,
             rx: None,
         }
     }
@@ -382,13 +386,19 @@ impl App {
     fn open_wifi(&mut self) {
         let nets = system::wifi_list();
         if nets.is_empty() {
-            self.notice = vec![
-                "No internet connection and no Wi-Fi".into(),
-                "network found.".into(),
-                "".into(),
-                "Plug in a network cable, then select this".into(),
-                "entry again.".into(),
-            ];
+            if system::has_wifi_device() {
+                // The card is there but our scan sees nothing: hand over to
+                // NetworkManager's own tool (hidden networks, other security).
+                self.external = Some(vec!["nmtui-connect".into()]);
+            } else {
+                self.notice = vec![
+                    "No internet connection, and no Wi-Fi card".into(),
+                    "was found on this computer.".into(),
+                    "".into(),
+                    "Plug in a network cable, then select this".into(),
+                    "entry again.".into(),
+                ];
+            }
             return;
         }
         let mut items: Vec<Item> = nets
@@ -399,6 +409,7 @@ impl App {
             })
             .collect();
         items.push(Item { value: "\nrescan".into(), label: "Scan again".into(), gap: true });
+        items.push(Item { value: "\nnmtui".into(), label: "Other network…".into(), gap: false });
         self.pick(Pick::Wifi, items, "");
     }
 
@@ -480,7 +491,10 @@ impl App {
         match what {
             Pick::Wifi => {
                 let (ssid, security) = value.split_once('\n').unwrap_or((&value, ""));
-                if ssid.is_empty() {
+                if ssid.is_empty() && security == "nmtui" {
+                    self.mode = Mode::Menu;
+                    self.external = Some(vec!["nmtui-connect".into()]);
+                } else if ssid.is_empty() {
                     self.mode = Mode::Menu;
                     self.open_wifi();
                 } else if security.is_empty() {
@@ -640,6 +654,16 @@ impl App {
             log.push("DRY RUN: nothing is written or executed.".into());
         }
         self.mode = Mode::Install { log, result: None };
+    }
+
+    /// Back from an external program: say whether we are online now.
+    pub fn after_external(&mut self) {
+        self.mode = Mode::Menu;
+        self.notice = if system::online() {
+            vec!["Connected to the internet.".into()]
+        } else {
+            vec!["Still not connected to the internet.".into(), "".into(), "Select this entry to try again, or plug".into(), "in a network cable.".into()]
+        };
     }
 
     /// Collect progress from the installation thread.

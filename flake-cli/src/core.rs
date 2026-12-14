@@ -34,6 +34,8 @@ pub struct State {
 
 type Res = Result<(), String>;
 
+pub const SYSTEM_PROFILE: &str = "/nix/var/nix/profiles/system";
+
 /// A nixpkgs attribute name such as `vlc` or `kdePackages.kate`.
 pub fn valid_name(s: &str) -> bool {
     !s.is_empty()
@@ -250,8 +252,15 @@ impl Ctx<'_> {
 
     pub fn rollback(&mut self) -> Res {
         self.say("Going back to the previous system…");
-        if !self.runner.run(&["nixos-rebuild", "switch", "--rollback"], false).ok {
-            return Err("Could not go back. Your system is unchanged.".into());
+        // What `nixos-rebuild --rollback` does, without its need for a
+        // classic (non-flake) configuration: select the previous
+        // generation, then start it.
+        if !self.runner.run(&["nix-env", "--profile", SYSTEM_PROFILE, "--rollback"], false).ok {
+            return Err("There is no previous system to go back to. Your system is unchanged.".into());
+        }
+        let switch = format!("{SYSTEM_PROFILE}/bin/switch-to-configuration");
+        if !self.runner.run(&[&switch, "switch"], false).ok {
+            return Err("The previous system is selected but could not be started now.\nRestart the computer to finish going back.".into());
         }
         // The previous system carries its own package list and lock file:
         // bring them back too, so `flake list` matches what is installed.
@@ -478,9 +487,22 @@ mod tests {
         std::fs::write(b.dir.join("state/packages.json"), r#"{"packages":["vlc"],"unfree":false}"#).unwrap();
         std::fs::write(b.dir.join("state/flake.lock"), "lock-v0").unwrap();
         ctx(&mut b).rollback().unwrap();
-        assert_eq!(b.fake.calls, ["nixos-rebuild switch --rollback"]);
+        assert_eq!(
+            b.fake.calls,
+            [
+                "nix-env --profile /nix/var/nix/profiles/system --rollback",
+                "/nix/var/nix/profiles/system/bin/switch-to-configuration switch"
+            ]
+        );
         assert_eq!(list_of(&b).packages, ["vlc"]);
         assert_eq!(std::fs::read_to_string(b.dir.join("flake.lock")).unwrap(), "lock-v0");
+    }
+
+    #[test]
+    fn rollback_never_needs_a_classic_configuration() {
+        let mut b = setup("rollback-noconf", EMPTY);
+        ctx(&mut b).rollback().unwrap();
+        assert!(!b.fake.calls.iter().any(|c| c.starts_with("nixos-rebuild")));
     }
 
     #[test]

@@ -111,7 +111,13 @@ in
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       path = [ pkgs.flatpak ];
-      serviceConfig.Type = "oneshot";
+      # The network may answer a little after it is "online": retry.
+      startLimitIntervalSec = 0;
+      serviceConfig = {
+        Type = "oneshot";
+        Restart = "on-failure";
+        RestartSec = 30;
+      };
       script = "flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
     };
 

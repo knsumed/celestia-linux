@@ -7,6 +7,7 @@ Usage: vm-install-test.py <iso> <output-dir>
 Needs: qemu-system-x86_64 with KVM, OVMF, qemu-img, ImageMagick (convert).
 """
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -97,7 +98,15 @@ def keys(*names, pause=0.35):
 
 
 def type_text(text):
-    keys(*["spc" if c == " " else c for c in text])
+    names = []
+    for c in text:
+        if c == " ":
+            names.append("spc")
+        elif c.isupper():
+            names.append("shift-" + c.lower())
+        else:
+            names.append(c)
+    keys(*names)
 
 
 class Serial:
@@ -140,8 +149,12 @@ class Serial:
         self.send(f"{cmd}; echo __CEL''DONE__\n")
         if not self.wait_for("__CELDONE__", timeout):
             return None
-        out = self.buf.split("__CELDONE__")[0]
-        return out.split("\n", 1)[1] if "\n" in out else out
+        text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07", "", self.buf).replace("\r", "")
+        out = text.split("__CELDONE__")[0]
+        # Drop the echo of the command itself (it holds the quoted marker).
+        if "__CEL''DONE__" in out:
+            out = out.split("__CEL''DONE__", 1)[1].split("\n", 1)[-1]
+        return out
 
 
 # ---------- 1. live system and installer ----------
@@ -301,9 +314,14 @@ if not graphical:
     open(f"{OUT}/display-manager.log", "w").write(ser.sh("cat /tmp/dm.log", timeout=60) or "")
 
 os_release = ser.sh("grep ^NAME= /etc/os-release") or ""
+check("user's full name was saved", "Luna" in (ser.sh("getent passwd luna | cut -d: -f5") or ""))
 check("os-release says Celestia Linux", 'NAME="Celestia Linux"' in os_release or "NAME=Celestia Linux" in os_release, os_release.strip())
-failed = ser.sh("systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd' '") or ""
-check("no failed system services", failed.strip() == "", failed.strip())
+time.sleep(60)  # let services that retry settle
+failed = (ser.sh("systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd' '") or "").strip()
+check("no failed system services", failed == "", failed)
+if failed:
+    logs = ser.sh(f"for u in {failed}; do echo \"== $u\"; journalctl -b -u $u --no-pager | tail -n 25; done", timeout=60) or ""
+    open(f"{OUT}/failed-units.log", "w").write(logs)
 
 
 def flake(args, timeout=1200):
@@ -318,7 +336,8 @@ check("flake list on a new system", "not installed any extra package" in out, ou
 out = flake("install hello")
 check("flake install hello", "rc=0" in out, out.strip())
 out = ser.sh("hello") or ""
-check("installed program runs", "Hello, world!" in out, out.strip())
+# The system speaks the language chosen in the installer (French here).
+check("installed program runs, in the chosen language", "Bonjour, le monde" in out, out.strip())
 out = ser.sh("flake list") or ""
 check("flake list shows it", "hello" in out.split(), out.strip())
 out = flake("install steam")
@@ -331,8 +350,10 @@ out = ser.sh("command -v hello || echo gone") or ""
 check("removed program is gone", "gone" in out, out.strip())
 out = flake("rollback")
 check("flake rollback", "rc=0" in out, out.strip())
-out = ser.sh("command -v hello >/dev/null && echo back; flake list") or ""
-check("rollback brings the program and the list back", "back" in out and "hello" in out.split(), out.strip())
+out = ser.sh("command -v hello >/dev/null && echo PROGRAM-IS-BACK; flake list") or ""
+check("rollback brings the program and the list back", "PROGRAM-IS-BACK" in out and "hello" in out.split(), out.strip())
+out = ser.sh("hello") or ""
+check("program works after rollback", "Bonjour, le monde" in out, out.strip())
 
 monitor("quit")
 try:

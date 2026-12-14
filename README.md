@@ -4,9 +4,9 @@ A NixOS-based distribution that works like Fedora: one command for
 packages, a KDE Plasma desktop that works at first boot, and a way back
 from every change. You never open a configuration file.
 
-**Status: early development.** A full installation works in a virtual
-machine; nothing has been tried on a real computer. See
-[What is tested](#what-is-tested).
+**Status: early development.** Installing, logging in and managing
+packages work in a virtual machine; nothing has been tried on a real
+computer. See [What is tested](#what-is-tested).
 
 ## The `flake` command
 
@@ -75,13 +75,16 @@ responsible for having the right to use it.
 - CI builds both tools with Nix, checks that an installed system
   evaluates, and builds the installation image.
 - CI boots the image in QEMU (UEFI), drives the installer with key
-  presses, installs to an empty 40 GB disk, then boots the installed
-  system to its graphical screen. Screenshots of each step are pushed to
-  the `test-screens` branch.
+  presses (French language, erase the disk), installs to an empty 40 GB
+  disk, then on the installed system checks 18 things: the login screen,
+  a desktop session after typing the password, no failed services, and
+  `flake install`, `remove` and `rollback` with a real package, plus the
+  refusal of unfree and unknown packages. Screenshots and results are
+  pushed to the `test-screens` branch.
 
-Not tested yet: logging in to the desktop, the `flake` command on a
-running Celestia system, disk encryption, manual partitioning, and real
-hardware. Use a virtual machine, not a computer you care about.
+Not tested yet: `flake update` and `flake search` on a real system, disk
+encryption, manual partitioning, Wi-Fi, NVIDIA cards, and real hardware.
+Use a virtual machine, not a computer you care about.
 
 ## Name
 

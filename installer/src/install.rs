@@ -114,6 +114,12 @@ pub fn plan(cfg: &Config) -> Vec<Step> {
         content: "{\n  \"packages\": [],\n  \"unfree\": false\n}\n".into(),
         secret: false,
     });
+    // Lock the versions first: nixos-install must not write flake.lock
+    // into the folder it is building from.
+    s.push(run(
+        "Downloading the package collection",
+        &["nix", "--extra-experimental-features", "nix-command flakes", "flake", "lock", &etc],
+    ));
     s.push(run(
         "Installing Celestia Linux (this takes a while)",
         &["nixos-install", "--root", TARGET, "--flake", &format!("{etc}#celestia"), "--no-root-passwd", "--no-channel-copy"],
@@ -258,6 +264,7 @@ mod tests {
             "nixos-install --root /mnt --flake /mnt/etc/celestia#celestia --no-root-passwd --no-channel-copy"
         );
         assert_eq!(cmds[install + 1], "nixos-enter --root /mnt -c chpasswd");
+        assert_eq!(cmds[install - 1], "nix --extra-experimental-features nix-command flakes flake lock /mnt/etc/celestia");
         assert!(!cmds.iter().any(|c| c.contains("mkfs")));
     }
 

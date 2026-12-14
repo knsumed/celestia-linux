@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands · Celestia Linux</title>
+<meta name="description" content="The flake commands of Celestia Linux next to their Fedora dnf equivalents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+ <div class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Celestia Linux</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="commands.html" aria-current="page">Commands</a>
+    <a href="first-boot.html">First boot</a>
+    <a href="installer.html">Installer</a>
+    <a href="status.html">Status</a>
+    <a href="https://github.com/knsumed/celestia-linux">GitHub</a>
+  </nav>
+ </div>
+</header>
+<main>
+<div class="wrap panel">
+    <h1>If you know dnf, you know Celestia.</h1>
+    <p class="lede">Behind each command, Celestia edits a plain list of packages and rebuilds the system from it. That takes a few tens of seconds, and every result is a full system you can return to.</p>
+    <div class="scroll">
+    <table class="cmds">
+      <thead><tr><th>ON FEDORA</th><th>ON CELESTIA</th><th>WHAT HAPPENS</th></tr></thead>
+      <tbody>
+        <tr><td>sudo dnf install vlc</td><td>sudo flake install vlc</td><td>Adds the package and rebuilds. If the package does not exist, nothing changes.</td></tr>
+        <tr><td>sudo dnf remove vlc</td><td>sudo flake remove vlc</td><td>Removes it from your list and rebuilds.</td></tr>
+        <tr><td>sudo dnf upgrade</td><td>sudo flake update</td><td>Updates everything at once. <code>flake upgrade</code> does the same.</td></tr>
+        <tr><td>dnf search editor</td><td>flake search editor</td><td>Searches the package collection.</td></tr>
+        <tr><td>dnf list --installed</td><td>flake list</td><td>Shows the packages you added.</td></tr>
+        <tr><td>(no equivalent)</td><td>sudo flake rollback</td><td>Returns to the system as it was before the last change.</td></tr>
+        <tr><td>(RPM Fusion setup)</td><td>sudo flake unfree enable</td><td>Allows unfree software such as Steam, Discord or the NVIDIA driver. Off by default.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+<div class="wrap next"><a href="index.html">← Home</a><a href="first-boot.html">First boot →</a></div>
+</main>
+<footer>
+  <div class="wrap"><div>
+    <p><strong>Celestia Linux</strong> is an independent community project. Source code on <a href="https://github.com/knsumed/celestia-linux">GitHub</a>.</p>
+    <p>The name is a tribute to Princess Celestia of My Little Pony. This project is not affiliated with or endorsed by Hasbro, the NixOS Foundation or the Fedora Project. NixOS and Fedora are named only to describe compatibility and behaviour.</p>
+  </div></div>
+</footer>
+</body>
+</html>

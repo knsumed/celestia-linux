@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer · Celestia Linux</title>
+<meta name="description" content="A preview of the Celestia Linux text installer and what it can do.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+ <div class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Celestia Linux</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="commands.html">Commands</a>
+    <a href="first-boot.html">First boot</a>
+    <a href="installer.html" aria-current="page">Installer</a>
+    <a href="status.html">Status</a>
+    <a href="https://github.com/knsumed/celestia-linux">GitHub</a>
+  </nav>
+ </div>
+</header>
+<main>
+<div class="wrap panel inst">
+    <div>
+      <h1>A text installer that fits on one screen.</h1>
+      <p class="lede">Configure each entry, then choose Install. Nothing is written to a disk before you confirm.</p>
+      <ul>
+        <li>Erase a whole disk, or pick your own partitions</li>
+        <li>Optional disk encryption</li>
+        <li>Search any list by pressing <code>/</code></li>
+        <li><code>--dry-run</code> tries every screen without touching a disk</li>
+      </ul>
+    </div>
+    <div class="tty" role="img" aria-label="The Celestia installer: a menu on the left with Internet connection, Keyboard layout, Language, Timezone, Disk configuration, Disk encryption, Swap, Hostname, User account, Install and Quit, and an Info box on the right">
+      <div class="b c">Celestia Linux installer - celestia-install 0.1.0</div>
+      <div style="margin:12px 0 0 2ch"><span class="h">Set up your Celestia Linux installation</span><br>Configure each entry, then choose Install.</div>
+      <div class="cols">
+<pre class="menu">
+  Internet connection
+
+  Keyboard layout
+  Language
+<span class="sel">&gt; Timezone             </span>
+
+  Disk configuration
+  Disk encryption
+  Swap
+
+  Hostname
+  User account
+
+  Install
+  Quit</pre>
+        <div class="info"><b>Info</b>Timezone: Europe/Paris</div>
+      </div>
+      <div class="b"> ↑↓ move   Enter select   / search   Esc back</div>
+    </div>
+  </div>
+<div class="wrap next"><a href="first-boot.html">← First boot</a><a href="status.html">Status →</a></div>
+</main>
+<footer>
+  <div class="wrap"><div>
+    <p><strong>Celestia Linux</strong> is an independent community project. Source code on <a href="https://github.com/knsumed/celestia-linux">GitHub</a>.</p>
+    <p>The name is a tribute to Princess Celestia of My Little Pony. This project is not affiliated with or endorsed by Hasbro, the NixOS Foundation or the Fedora Project. NixOS and Fedora are named only to describe compatibility and behaviour.</p>
+  </div></div>
+</footer>
+</body>
+</html>

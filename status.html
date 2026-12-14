@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · Celestia Linux</title>
+<meta name="description" content="Current status and roadmap of the Celestia Linux project, and how to try the installer in dry-run mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+ <div class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Celestia Linux</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="commands.html">Commands</a>
+    <a href="first-boot.html">First boot</a>
+    <a href="installer.html">Installer</a>
+    <a href="status.html" aria-current="page">Status</a>
+    <a href="https://github.com/knsumed/celestia-linux">GitHub</a>
+  </nav>
+ </div>
+</header>
+<main>
+<div class="wrap panel dark">
+    <h1>Where the project stands.</h1>
+    <p class="lede">Celestia Linux is in early development. A full installation works in a virtual machine, and on a first real computer (without an NVIDIA card).</p>
+    <ol class="steps">
+      <li><span class="pill" style="background:var(--mint)">DONE</span><div><h3>Design</h3><p>What the distribution does and how, written down in the repository.</p></div></li>
+      <li><span class="pill" style="background:var(--mint)">WORKS IN A VM</span><div><h3>Text installer</h3><p>An automated test boots the image in a virtual machine, installs Celestia on an empty disk, starts the installed system and logs in to the desktop.</p></div></li>
+      <li><span class="pill" style="background:var(--mint)">WORKS IN A VM</span><div><h3>The flake command</h3><p>Install, remove, rollback and the unfree and unknown-package checks are tested on an installed system. Update and search are tested with a stand-in for Nix only.</p></div></li>
+      <li><span class="pill" style="background:var(--mint)">WORKS IN A VM</span><div><h3>Installation image</h3><p>Built automatically on every change. Not yet released for download.</p></div></li>
+    </ol>
+    <div class="get">
+      <strong>Download the development build</strong>
+      <p style="margin:8px 0 0;color:#b9abc9">Rebuilt after every change that passes the install test. UEFI computers only. Tested in virtual machines and on one real computer; back up your data first.</p>
+      <p style="margin:10px 0 0"><a href="https://github.com/knsumed/celestia-linux/releases/download/latest/celestia-linux-x86_64.iso" style="color:var(--gold);font-weight:700">celestia-linux-x86_64.iso</a> · <a href="https://github.com/knsumed/celestia-linux/releases/download/latest/celestia-linux-x86_64.iso.sha256" style="color:var(--mint)">SHA-256</a></p>
+    </div>
+    <div class="get">
+      <strong>Try the installer safely on any Linux with Rust</strong>
+<pre>git clone https://github.com/knsumed/celestia-linux
+cd celestia-linux
+cargo run -- --dry-run</pre>
+    </div>
+  </div>
+<div class="wrap next"><a href="installer.html">← Installer</a><a href="index.html">Back to home →</a></div>
+</main>
+<footer>
+  <div class="wrap"><div>
+    <p><strong>Celestia Linux</strong> is an independent community project. Source code on <a href="https://github.com/knsumed/celestia-linux">GitHub</a>.</p>
+    <p>The name is a tribute to Princess Celestia of My Little Pony. This project is not affiliated with or endorsed by Hasbro, the NixOS Foundation or the Fedora Project. NixOS and Fedora are named only to describe compatibility and behaviour.</p>
+  </div></div>
+</footer>
+</body>
+</html>
